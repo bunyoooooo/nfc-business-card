@@ -1,4 +1,7 @@
 const STORAGE_KEY = 'nfc_card_config_v1';
+const TOKEN_KEY = 'nfc_github_token';
+const GITHUB_REPO = 'bunyoooooo/nfc-business-card';
+const GITHUB_BRANCH = 'master';
 
 const DEFAULT_CONFIG = {
   password: '1234',
@@ -63,8 +66,66 @@ function loadConfig() {
 
 let config = loadConfig();
 
+async function initConfig() {
+  try {
+    const res = await fetch(`./config.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (res.ok) {
+      const remote = await res.json();
+      config = {
+        ...structuredClone(DEFAULT_CONFIG),
+        ...remote,
+        design: { ...DEFAULT_CONFIG.design, ...(remote.design || {}) },
+        contacts: Array.isArray(remote.contacts) ? remote.contacts : structuredClone(DEFAULT_CONFIG.contacts)
+      };
+      saveConfig();
+    }
+  } catch {
+    // Используем локальный кэш, если нет сети
+  }
+  renderCard();
+}
+
 function saveConfig() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+}
+
+async function syncToGithub(newConfig) {
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (!token) return { ok: false, reason: 'no_token' };
+
+  const apiUrl = `https://api.github.com/repos/${GITHUB_REPO}/contents/config.json`;
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    Accept: 'application/vnd.github+json',
+    'Content-Type': 'application/json'
+  };
+
+  let sha = undefined;
+  const getRes = await fetch(`${apiUrl}?ref=${GITHUB_BRANCH}`, { headers });
+  if (getRes.ok) {
+    const fileData = await getRes.json();
+    sha = fileData.sha;
+  }
+
+  const jsonStr = JSON.stringify(newConfig, null, 2);
+  const contentBase64 = btoa(unescape(encodeURIComponent(jsonStr)));
+
+  const putRes = await fetch(apiUrl, {
+    method: 'PUT',
+    headers,
+    body: JSON.stringify({
+      message: 'Update NFC card config from admin panel',
+      content: contentBase64,
+      branch: GITHUB_BRANCH,
+      ...(sha ? { sha } : {})
+    })
+  });
+
+  if (!putRes.ok) {
+    const err = await putRes.json().catch(() => ({}));
+    throw new Error(err.message || `HTTP ${putRes.status}`);
+  }
+  return { ok: true };
 }
 
 function applyDesign() {
@@ -206,6 +267,7 @@ function openAdminModal() {
   document.getElementById('radiusValue').textContent = config.design.cardRadius;
   document.getElementById('editAvatarGlow').value = config.design.avatarGlow;
   document.getElementById('glowValue').textContent = config.design.avatarGlow;
+  document.getElementById('editGithubToken').value = localStorage.getItem(TOKEN_KEY) || '';
   document.getElementById('editNewPassword').value = '';
 
   draftContacts = structuredClone(config.contacts);
@@ -301,7 +363,15 @@ document.getElementById('addContactBtn').addEventListener('click', () => {
 });
 
 // Сохранение изменений из админки
-document.getElementById('saveAdminBtn').addEventListener('click', () => {
+document.getElementById('saveAdminBtn').addEventListener('click', async () => {
+  const saveBtn = document.getElementById('saveAdminBtn');
+  const tokenVal = document.getElementById('editGithubToken').value.trim();
+  if (tokenVal) {
+    localStorage.setItem(TOKEN_KEY, tokenVal);
+  } else {
+    localStorage.removeItem(TOKEN_KEY);
+  }
+
   config.avatar = document.getElementById('editAvatarUrl').value.trim() || DEFAULT_CONFIG.avatar;
   config.name = document.getElementById('editName').value.trim() || DEFAULT_CONFIG.name;
   config.subtitle = document.getElementById('editSubtitle').value.trim();
@@ -323,7 +393,24 @@ document.getElementById('saveAdminBtn').addEventListener('click', () => {
   config.contacts = draftContacts;
   saveConfig();
   renderCard();
-  adminModal.classList.remove('open');
+
+  if (tokenVal) {
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Публикация на сайт...';
+    try {
+      await syncToGithub(config);
+      adminModal.classList.remove('open');
+      alert('Сохранено! Изменения появятся у всех через ~30–60 секунд.');
+    } catch (err) {
+      alert(`Сохранено локально, но ошибка GitHub: ${err.message}`);
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Сохранить изменения';
+    }
+  } else {
+    adminModal.classList.remove('open');
+    alert('Сохранено только на этом устройстве. Чтобы изменения видели все, вставьте GitHub Token во вкладке «Доступ».');
+  }
 });
 
 // Сброс к стандартному дизайну
@@ -334,4 +421,4 @@ document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
   adminModal.classList.remove('open');
 });
 
-renderCard();
+initConfig();

@@ -1,0 +1,36 @@
+{
+  "password": "1234",
+  "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80",
+  "name": "Islomjon Mamatqulov",
+  "subtitle": "PERSONAL CARD",
+  "buttonText": "CONTACT ME",
+  "footer": "DIGITAL NFC TECHNOLOGY",
+  "design": {
+    "accent": "#f2c94c",
+    "bgColor": "#09090b",
+    "cardBg": "#131317",
+    "textColor": "#ffffff",
+    "cardRadius": 24,
+    "avatarGlow": 28
+  },
+  "contacts": [
+    {
+      "type": "phone",
+      "label": "TELEFON RAQAMI",
+      "value": "+998 92 010 07 01",
+      "url": "tel:+998920100701"
+    },
+    {
+      "type": "instagram",
+      "label": "INSTAGRAM",
+      "value": "@islomsvibe",
+      "url": "https://instagram.com/islomsvibe"
+    },
+    {
+      "type": "telegram",
+      "label": "TELEGRAM",
+      "value": "@islom0701",
+      "url": "https://t.me/islom0701"
+    }
+  ]
+}
