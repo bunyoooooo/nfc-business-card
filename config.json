@@ -25,18 +25,6 @@
       "label": "INSTAGRAM",
       "value": "@renzooo_76",
       "url": "https://instagram.com/renzooo_76"
-    },
-    {
-      "type": "website",
-      "label": "WEBSITE",
-      "value": "example.com",
-      "url": "https://example.com"
-    },
-    {
-      "type": "website",
-      "label": "WEBSITE",
-      "value": "example.com",
-      "url": "https://example.com"
     }
   ]
 }
