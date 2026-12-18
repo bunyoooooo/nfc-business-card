@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Personal NFC Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <main class="page-wrapper">
+    <section class="nfc-card" id="nfcCard">
+      <!-- Аватар (3 клика открывают вход в админку) -->
+      <div class="avatar-wrapper" id="avatarTrigger" title="NFC Profile">
+        <img
+          id="cardAvatar"
+          src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80"
+          alt="Avatar"
+          class="avatar-img"
+        />
+      </div>
+
+      <!-- Имя и подзаголовок -->
+      <h1 class="card-name" id="cardName">Islomjon Mamatqulov</h1>
+      <p class="card-subtitle" id="cardSubtitle">PERSONAL CARD</p>
+
+      <!-- Список контактов -->
+      <div class="contacts-list" id="contactsList"></div>
+
+      <!-- Кнопка сохранения контакта -->
+      <button class="contact-btn" id="saveContactBtn" type="button">
+        <span class="btn-dot">•</span>
+        <span id="contactBtnText">CONTACT ME</span>
+      </button>
+
+      <!-- Нижний брендинг -->
+      <footer class="card-footer" id="cardFooter">DIGITAL NFC TECHNOLOGY</footer>
+    </section>
+  </main>
+
+  <!-- Модальное окно ввода пароля -->
+  <div class="modal-overlay" id="passwordModal" aria-hidden="true">
+    <div class="modal-box password-box">
+      <div class="modal-header">
+        <h2>Вход в админку</h2>
+        <button class="close-btn" id="closePasswordModal" type="button">&times;</button>
+      </div>
+      <p class="modal-desc">Введите пароль для редактирования визитки</p>
+      <form id="passwordForm">
+        <input
+          type="password"
+          id="adminPasswordInput"
+          class="input-field"
+          placeholder="Пароль (по умолчанию: 1234)"
+          autocomplete="current-password"
+          required
+        />
+        <p class="error-text" id="passwordError"></p>
+        <button type="submit" class="primary-btn full-width">Войти</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Панель администратора -->
+  <div class="modal-overlay" id="adminModal" aria-hidden="true">
+    <div class="modal-box admin-box">
+      <div class="modal-header">
+        <h2>Редактор визитки</h2>
+        <button class="close-btn" id="closeAdminModal" type="button">&times;</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="tab-btn active" data-tab="dataTab" type="button">Данные</button>
+        <button class="tab-btn" data-tab="designTab" type="button">Дизайн</button>
+        <button class="tab-btn" data-tab="securityTab" type="button">Доступ</button>
+      </div>
+
+      <div class="admin-content">
+        <!-- Вкладка: Данные -->
+        <div class="tab-pane active" id="dataTab">
+          <div class="form-group">
+            <label>Аватарка (URL или загрузка файла)</label>
+            <input type="url" id="editAvatarUrl" class="input-field" placeholder="https://..." />
+            <input type="file" id="editAvatarFile" class="file-input" accept="image/*" />
+          </div>
+
+          <div class="form-group">
+            <label>Имя</label>
+            <input type="text" id="editName" class="input-field" />
+          </div>
+
+          <div class="form-group">
+            <label>Подзаголовок</label>
+            <input type="text" id="editSubtitle" class="input-field" />
+          </div>
+
+          <div class="form-group">
+            <label>Текст главной кнопки</label>
+            <input type="text" id="editBtnText" class="input-field" />
+          </div>
+
+          <div class="form-group">
+            <label>Текст внизу (футер)</label>
+            <input type="text" id="editFooter" class="input-field" />
+          </div>
+
+          <div class="form-group">
+            <div class="contacts-header">
+              <label>Контакты</label>
+              <button type="button" class="small-btn" id="addContactBtn">+ Добавить</button>
+            </div>
+            <div id="adminContactsList" class="admin-contacts-list"></div>
+          </div>
+        </div>
+
+        <!-- Вкладка: Дизайн -->
+        <div class="tab-pane" id="designTab">
+          <div class="color-grid">
+            <div class="form-group">
+              <label>Акцентный цвет (золото)</label>
+              <input type="color" id="editAccentColor" class="color-input" />
+            </div>
+            <div class="form-group">
+              <label>Фон страницы</label>
+              <input type="color" id="editBgColor" class="color-input" />
+            </div>
+            <div class="form-group">
+              <label>Фон карточки</label>
+              <input type="color" id="editCardBgColor" class="color-input" />
+            </div>
+            <div class="form-group">
+              <label>Цвет текста</label>
+              <input type="color" id="editTextColor" class="color-input" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Скругление карточки: <span id="radiusValue">24</span>px</label>
+            <input type="range" id="editCardRadius" min="8" max="40" step="2" />
+          </div>
+
+          <div class="form-group">
+            <label>Свечение аватара: <span id="glowValue">28</span>px</label>
+            <input type="range" id="editAvatarGlow" min="0" max="60" step="2" />
+          </div>
+        </div>
+
+        <!-- Вкладка: Доступ -->
+        <div class="tab-pane" id="securityTab">
+          <div class="form-group">
+            <label>Новый пароль админки</label>
+            <input type="password" id="editNewPassword" class="input-field" placeholder="Оставьте пустым, чтобы не менять" />
+          </div>
+          <div class="form-group">
+            <label>Сброс настроек</label>
+            <button type="button" class="danger-btn full-width" id="resetDefaultsBtn">
+              Сбросить к стандартному дизайну
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="primary-btn full-width" id="saveAdminBtn">Сохранить изменения</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
