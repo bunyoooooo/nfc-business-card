@@ -1,6 +1,13 @@
 const STORAGE_KEY = 'nfc_card_config_v1';
 const TOKEN_KEY = 'nfc_github_token';
-const GITHUB_REPO = 'bunyoooooo/nfc-business-card';
+const GITHUB_REPO = (() => {
+  const host = window.location.hostname;
+  const pathParts = window.location.pathname.split('/').filter(Boolean);
+  if (host.endsWith('.github.io') && pathParts.length > 0) {
+    return `${host.replace('.github.io', '')}/${pathParts[0]}`;
+  }
+  return 'bunyoooooo/nfc-business-card';
+})();
 const GITHUB_BRANCH = 'master';
 
 const DEFAULT_CONFIG = {
